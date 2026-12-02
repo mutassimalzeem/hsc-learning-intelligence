@@ -24,6 +24,10 @@ All research gates remain open. See [execution plan](docs/PHASE_0_EXECUTION_PLAN
 - [ ] Prepare a small reviewed set (planning range 50–100 items; validate).
 - [ ] Define confidence, scoring, mastery and delayed reassessment semantics.
 - [ ] Evaluate hypotheses against independent teacher annotations.
+- [/] Draft [assessment item specification v1](docs/research/ASSESSMENT_ITEM_SPECIFICATION_V1.md) defining versioned item fields, practice-versus-diagnostic suitability, competing causes, disconfirming evidence and review gates. Still required: qualified teacher review, curriculum/textbook verification and item-level authoring/approval.
+- [/] Draft [provisional Mechanics assessment blueprint v1](docs/research/MECHANICS_ASSESSMENT_BLUEPRINT_V1.md) defining the eight-node P1–P4/T1–T4 coverage matrix, objective placeholders, item-family rules, abstention/contradiction handling and adjudication protocol. Still required: qualified Physics teacher review, synthetic benchmark authoring, blinded teacher adjudication and evaluation gates.
+- [ ] Prepare and teacher-adjudicate a blinded synthetic evaluation pack across P1–P4/T1–T4 before any scoring or diagnostic algorithm updates.
+- [/] Draft [synthetic diagnostic benchmark v1](docs/research/SYNTHETIC_DIAGNOSTIC_BENCHMARK_V1.md) specifying 12 pre-implementation diagnostic safeguard cases (`SDB-MEC-01`–`SDB-MEC-12`), baseline-versus-post-intervention isolation, abstention rules and expected Python test assertions. Still required: qualified Physics teacher review, placeholder item verification and blinded teacher adjudication.
 
 ## Phase 2 — Foundations
 

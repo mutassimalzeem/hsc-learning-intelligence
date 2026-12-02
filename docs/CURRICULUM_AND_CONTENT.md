@@ -8,6 +8,8 @@ Represent subject/paper, chapter/topic, concept/subconcept, learning objective, 
 ## Question item specification
 Stable ID/version; curriculum reference; concept/objective tags; stem/format; correct answer and rationale; distractor rationale; diagnostic hypotheses; difficulty; author/reviewer; review status; revision history; accessibility/language notes.
 
+See [Assessment item specification v1](research/ASSESSMENT_ITEM_SPECIFICATION_V1.md) for the reusable versioned item contract, practice-versus-diagnostic suitability separation, competing-explanation and disconfirming-evidence requirements, historical-attempt compatibility and non-approved template.
+
 ## Review
 Draft → subject review → ambiguity check → answer-key verification → diagnostic suitability review → pilot → revision → approved release.
 
@@ -18,6 +20,10 @@ A question can be suitable for practice but unsuitable for diagnosing a unique m
 The [Mechanics taxonomy v1](research/MECHANICS_MISCONCEPTION_TAXONOMY_V1.md) supplies provisional identifiers, eight-node mappings, synthetic response examples, alternative explanations and contrasting/disconfirming evidence for review. All hypotheses and proposed origins are instructional interpretations, not observed student difficulties or prevalence claims. Qualified Physics teacher review remains required.
 
 For each candidate item, document the reasoning pattern and competing causes as well as the answer key. Link a reviewed repair, uncued transfer task and pre-specified delayed reassessment; record shared item-family cues and prior instruction. Preserve rejected/merged taxonomy IDs and review reasons. Neither drafting this pack nor a correct transfer answer establishes validated diagnosis or mastery. No content-release approval or numerical confidence threshold follows from this document.
+
+### Provisional Mechanics assessment blueprint
+
+The [Mechanics assessment blueprint v1](research/MECHANICS_ASSESSMENT_BLUEPRINT_V1.md) outlines a provisional assessment design across the eight P1–P4/T1–T4 nodes, including learning-objective placeholders, item-family boundaries, competing-explanation and contradiction handling, `insufficient_evidence` abstention rules, a seven-stage assessment sequence and a blinded teacher-adjudication protocol. All curriculum applicability, qualified Physics teacher review and diagnostic evaluation gates remain open.
 
 ## Initial candidate
 
