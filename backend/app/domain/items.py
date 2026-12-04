@@ -143,9 +143,6 @@ class DistractorRationale:
 
     def __post_init__(self):
         normalize(self)
-        object.__setattr__(
-            self, "candidate_error_categories", tuple(ErrorCategory(c) for c in self.candidate_error_categories)
-        )
         _require_misconception_ids(self.candidate_misconception_ids, f"distractor {self.option_or_pattern_id}")
 
 

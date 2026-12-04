@@ -124,6 +124,19 @@ def test_invalid_fields_are_rejected(make_item, field, value, message):
         make_item(**{field: value})
 
 
+@pytest.mark.parametrize("field, value, message", [
+    ("concept_node_ids", "T2", "concept_node_ids: must be a list, got 'T2'"),
+    ("diagnostic_hypothesis_ids", "MEC-T2-001", "diagnostic_hypothesis_ids: must be a list"),
+    ("requires_constructed_reason", "no", "requires_constructed_reason: expected bool, got str"),
+    ("options", [{"key": "A"}, {"key": "B"}], "options: expected Option, got dict"),
+    ("correct_answer", {"selected_keys": ["A"]}, "correct_answer: expected CorrectAnswer, got dict"),
+    ("stem", None, "stem: expected str, got NoneType"),
+])
+def test_wrong_types_from_plain_data_are_rejected(make_item, field, value, message):
+    with pytest.raises(ValueError, match=message):
+        make_item(**{field: value})
+
+
 def test_placeholder_ids_from_the_benchmark_are_accepted(make_item):
     item = make_item(item_id="ITM-PHY1-T1-PLACEHOLDER-01", item_version="v0.0.0-placeholder")
     assert item.item_version == "v0.0.0-placeholder"
