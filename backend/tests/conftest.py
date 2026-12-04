@@ -20,6 +20,13 @@ from app.domain.curriculum import (
     Topic,
 )
 from app.domain.diagnosis import QuestionItem, StudentAttempt
+from app.domain.items import (
+    CorrectAnswer,
+    CurriculumReference,
+    DistractorRationale,
+    ItemVersion,
+    Option,
+)
 
 
 @pytest.fixture
@@ -125,5 +132,76 @@ def make_curriculum(make_node, make_edge):
             ],
         )
         return Curriculum(**{**parts, **overrides})
+
+    return _make
+
+
+# --- Items / questions (#5) ------------------------------------------------------------------
+
+
+@pytest.fixture
+def make_option():
+    def _make(key, role="distractor", text=None, **overrides):
+        return Option(key=key, text=text or f"Synthetic option {key}", role=role, **overrides)
+
+    return _make
+
+
+@pytest.fixture
+def make_rationale():
+    def _make(option_or_pattern_id, misconceptions=("MEC-T2-001",), categories=("conceptual_misconception",), **overrides):
+        values = dict(
+            option_or_pattern_id=option_or_pattern_id,
+            plausible_reasoning="Synthetic plausible reasoning",
+            candidate_misconception_ids=misconceptions,
+            candidate_error_categories=categories,
+            scientific_invalidation="Synthetic invalidation",
+            differentiation="conflated",
+        )
+        return DistractorRationale(**{**values, **overrides})
+
+    return _make
+
+
+@pytest.fixture
+def make_item(make_option, make_rationale):
+    """Factory for a valid single-select T2 ItemVersion (A correct; B, C distractors); override any field.
+
+    Synthetic placeholder content, not a reviewed question.
+    """
+
+    def _make(**overrides):
+        values = dict(
+            item_id="ITM-PHY1-T2-0001",
+            item_version="v0.1.0-draft",
+            item_family_id="FAM-T2-HORIZ-PULL",
+            curriculum_reference=CurriculumReference("S2", "2012", "1st Paper", 4, (3, 4), 32),
+            subject="Physics",
+            paper="1st Paper",
+            chapter_or_topic="Chapter 4",
+            concept_node_ids=("T2",),
+            learning_objective_ids=("LO-T2-01",),
+            prerequisite_node_ids=("T1",),
+            stem="Synthetic stem stating body, axis, inertial frame and zero horizontal resistance.",
+            response_format="single_select_mcq",
+            requires_constructed_reason=False,
+            options=(make_option("A", role="correct_answer"), make_option("B"), make_option("C")),
+            correct_answer=CorrectAnswer(selected_keys=("A",)),
+            answer_rationale="Synthetic explanation",
+            distractor_rationales=(make_rationale("B"), make_rationale("C", misconceptions=("MEC-T2-002",))),
+            diagnostic_hypothesis_ids=("MEC-T2-001", "MEC-T2-002"),
+            alternative_explanations=("Reading/language misunderstanding",),
+            distinguishing_evidence="Synthetic distinguishing evidence",
+            disconfirming_evidence="Synthetic disconfirming evidence",
+            practice_suitability="suitable_for_guided_practice",
+            diagnostic_suitability="unsuitable",
+            difficulty="core",
+            cognitive_demand="qualitative_concept_discrimination",
+            accessibility_notes="",
+            language_notes="",
+            representation_notes="",
+            content_rights_or_source_notes="Synthetic test content",
+        )
+        return ItemVersion(**{**values, **overrides})
 
     return _make
