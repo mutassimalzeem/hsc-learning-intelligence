@@ -152,7 +152,7 @@ def test_superseded_by_must_reference_existing_nodes(make_curriculum, make_node)
 
 @pytest.mark.parametrize("bad_id", ["", "T 2", None])
 def test_blank_spaced_or_missing_ids_are_rejected(make_node, bad_id):
-    with pytest.raises(ValueError, match="concept_node_id: must be a non-empty string"):
+    with pytest.raises(ValueError, match=r"ConceptNode\.concept_node_id: (must be a non-empty|expected str)"):
         dataclasses.replace(make_node(), concept_node_id=bad_id)
 
 
@@ -168,6 +168,36 @@ def test_role_is_free_outside_the_p_t_convention(make_node):
 def test_invalid_enum_value_is_rejected(make_node):
     with pytest.raises(ValueError, match="review_status: invalid value 'approved'"):
         make_node(review_status="approved")
+
+
+@pytest.mark.parametrize("field, value, message", [
+    ("node_role", None, "node_role: invalid value None"),
+    ("superseded_by", "T2", "superseded_by: must be a list, got 'T2'"),
+    ("official_anchor", {}, "official_anchor: expected OfficialAnchor, got dict"),
+    ("label", None, "label: expected str, got NoneType"),
+    ("scope_notes", 5, "scope_notes: expected str, got int"),
+])
+def test_wrong_types_from_plain_data_are_rejected(make_node, field, value, message):
+    # Seed data (#7) arrives as plain values; a bare string must never pass as a list.
+    node = make_node("X1", node_role=NodeRole.PREREQUISITE_CHECK)
+    with pytest.raises(ValueError, match=message):
+        dataclasses.replace(node, **{field: value})
+
+
+@pytest.mark.parametrize("make, message", [
+    (lambda: Subject("PHY", "Physics", "CURV", order="1"), "order: expected int, got str"),
+    (lambda: Subject("PHY", "Physics", "CURV", order=True), "order: expected int, got bool"),
+    (lambda: LearningObjective("LO-1", "T2", "x", "no", OfficialAnchor("S2", 4, (), 32)), "is_placeholder: expected bool"),
+    (lambda: OfficialAnchor(None, 4, (), 32), "source_ref: expected str, got NoneType"),
+    (lambda: OfficialAnchor("S2", 4, (3, "4"), 32), "outcome_numbers: expected int, got str"),
+])
+def test_scalar_types_are_enforced(make, message):
+    with pytest.raises(ValueError, match=message):
+        make()
+
+
+def test_optional_fields_accept_none(make_node):
+    assert make_node(scope_notes=None).scope_notes is None
 
 
 def test_anchor_requires_source():

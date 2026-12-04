@@ -12,6 +12,8 @@ import re
 from collections.abc import Iterable
 from dataclasses import dataclass, fields
 from enum import Enum
+from types import UnionType
+from typing import get_args, get_origin
 
 
 class CurriculumStatus(str, Enum):
@@ -52,23 +54,43 @@ _SLICE_NODE_ID = re.compile(r"^([PT])\d+$")
 
 
 def normalize(record) -> None:
-    """Coerce enum-typed fields from strings, lists to tuples, and reject blank IDs.
+    """Check each field against its annotation, coercing where the intent is unambiguous.
 
-    Shared by the frozen dataclasses in this package so records loaded from plain data
-    (seeds, JSON) end up immutable and typed.
+    Strings become enums, lists become tuples (and their items enums where annotated); a bare
+    string is never accepted as a list. Optional (`X | None`) fields may be None. ID fields must
+    be non-empty and space-free. Shared by the frozen dataclasses in this package so records
+    loaded from plain data (seeds, JSON) end up immutable and typed.
     """
     for f in fields(record):
+        where = f"{type(record).__name__}.{f.name}"
         value = getattr(record, f.name)
-        if isinstance(f.type, type) and issubclass(f.type, Enum) and value is not None:
-            try:
-                value = f.type(value)
-            except ValueError:
-                raise ValueError(f"{type(record).__name__}.{f.name}: invalid value {value!r}") from None
-        elif isinstance(value, list):
-            value = tuple(value)
-        if f.name.endswith("_id") and not (isinstance(value, str) and _ID.match(value)):
-            raise ValueError(f"{type(record).__name__}.{f.name}: must be a non-empty string without spaces")
+        expected = f.type
+        if get_origin(expected) is UnionType:
+            if value is None:
+                continue
+            expected = next(a for a in get_args(expected) if a is not type(None))
+        if get_origin(expected) is tuple:
+            if isinstance(value, (str, bytes)) or not isinstance(value, Iterable):
+                raise ValueError(f"{where}: must be a list, got {value!r}")
+            item_type = get_args(expected)[0]
+            value = tuple(_coerce(where, item_type, v) for v in value)
+        else:
+            value = _coerce(where, expected, value)
+        if f.name.endswith("_id") and not _ID.match(value):
+            raise ValueError(f"{where}: must be a non-empty string without spaces")
         object.__setattr__(record, f.name, value)
+
+
+def _coerce(where: str, expected, value):
+    if isinstance(expected, type) and issubclass(expected, Enum):
+        try:
+            return expected(value)
+        except ValueError:
+            raise ValueError(f"{where}: invalid value {value!r}") from None
+    # bool is an int subclass; never let True stand in for a number.
+    if isinstance(expected, type) and (not isinstance(value, expected) or (expected is int and isinstance(value, bool))):
+        raise ValueError(f"{where}: expected {expected.__name__}, got {type(value).__name__}")
+    return value
 
 
 @dataclass(frozen=True)
