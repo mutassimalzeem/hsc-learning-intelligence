@@ -154,6 +154,8 @@ This contract fixes only the fields other modules reference; the catalogue itsel
 | `status` | enum | yes | `provisional`, `teacher_reviewed`, `rejected`, `merged`, `retired` (proposed; Q-Z2) |
 | `merged_into` | string | no | Required when `status = merged` |
 
+**Implemented catalogue (`feat/misconception-library`):** `backend/app/domain/misconceptions.py` implements immutable `MisconceptionRecord` and `MisconceptionCatalogue` (`MECHANICS_MISCONCEPTION_CATALOGUE`) seeded verbatim from [Taxonomy v1](research/MECHANICS_MISCONCEPTION_TAXONOMY_V1.md) with all 12 entries (`status = provisional`, `merged_into = null`, one node in `P1`–`T4`), deterministic `misconception_id` ordering, `get()` / `for_node()` lookups, and `ValidationError` / `ConflictError` / `NotFoundError` enforcement. Lifecycle status values and `merged_into` semantics remain **Proposed (Q-Z2)**; no status-transition workflow, teacher review action, empirical prevalence claim, or `items.py` integration is implemented here.
+
 ### 4.7 Seed data for the current slice (#7)
 
 Seed exactly these nodes and direct edges; all `review_status = unreviewed`, all objectives `is_placeholder = true`. Chapter mapping is from the research node table.
