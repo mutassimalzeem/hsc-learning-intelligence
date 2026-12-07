@@ -455,6 +455,11 @@ Error, aligned to the categories in [API_CONTRACTS.md](API_CONTRACTS.md):
 
 Messages never echo student response text or personal data.
 
+**Layer boundary (`feat/shared-error-handling`, proposed for Q-Z11):**
+
+- **Domain layer (`backend/app/domain/errors.py`):** owns `validation_error` (`ValidationError`, mapped to HTTP `422`), `conflict` (`ConflictError`, mapped to HTTP `409`), and `not_found` (`NotFoundError`, mapped to HTTP `404`). Domain exceptions expose `code`, a safe human-readable `message`, and optional immutable `details` (`[{field?, issue}]`) via `to_dict()`, without generating HTTP status codes or `trace_id`. `ValidationError` inherits from both `DomainError` and `ValueError` so existing `curriculum.py` and `items.py` callers remain compatible during migration; callers handling both must catch `DomainError` before `ValueError`.
+- **API / application layer (outside `app.domain`):** owns `unauthenticated` (`401`), `forbidden` (`403`), `rate_limited` (`429`), `dependency_failure` (`503`), and `internal_error` (`500`). The future API layer generates `trace_id`, maps `DomainError` subclasses to HTTP status codes, and wraps `err.to_dict()` into `{"error": {**err.to_dict(), "trace_id": ...}}`.
+
 ### 11.2 Candidate endpoints
 
 Prefix `/api/v1`. Shapes only; auth, rate limits and idempotency per endpoint are still to be documented as API_CONTRACTS requires.
@@ -570,7 +575,7 @@ Ownership: curriculum, items and assessment definitions belong to curriculum/con
 - **Q-Z8** Does reclassifying an exposed item version into another family require a new version, or a separately versioned family assignment?
 - **Q-Z9** `outcome_status`: one `mixed_evidence` value, or separate values for competing hypotheses vs conflicting evidence? Is `tentative_hypothesis` needed in v1?
 - **Q-Z10** Hypothesis `status` values (7.3) vs the ConceptDiagnosis `outcome_status` — is per-hypothesis status needed, or only the node outcome?
-- **Q-Z11** Error envelope: does `feat/shared-error-handling` use `error.code`/`trace_id` as sketched, and is validation 422 or 400?
+- **Q-Z11** *(Proposed decision in `feat/shared-error-handling`)* Error envelope: use `error.code`, safe `message`, optional `details` (`[{field?, issue}]`) and API-layer `trace_id` as sketched; map `validation_error` to HTTP `422` (`conflict` → `409`, `not_found` → `404`). Domain exceptions (`ValidationError`, `ConflictError`, `NotFoundError`) stay framework-independent in `backend/app/domain/errors.py` with `ValidationError` preserving `ValueError` compatibility for migration; `unauthenticated`, `forbidden`, `rate_limited`, `dependency_failure` and `internal_error` remain in the API/application layer.
 - **Q-Z12** Is one result per evidence partition acceptable, or should a result hold both partitions side by side?
 
 ### For a qualified Physics teacher reviewer
