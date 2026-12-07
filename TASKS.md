@@ -62,6 +62,7 @@ All research gates remain open. See [execution plan](docs/PHASE_0_EXECUTION_PLAN
 
 - [x] Pure-Python mapped-answer diagnosis proof of concept and three unit tests are tracked in main; thresholds and misconception mappings are not teacher-validated.
 - [x] Fixture frontend is merged into main; it is not integrated with the Python prototype.
+- [/] Pure-Python domain foundations: curriculum, item, shared error handling (`backend/app/domain/errors.py`), and the 12-entry provisional Mechanics misconception catalogue (`backend/app/domain/misconceptions.py`) have unit tests; `items.py` catalogue integration, `Q-Z2` lifecycle sign-off, and qualified Physics teacher review remain open.
 - [ ] Establish working local test runtimes: pytest is missing in the current venv and Node.js is not active; rerun existing suites and record results.
 
 ## Fixture interface
