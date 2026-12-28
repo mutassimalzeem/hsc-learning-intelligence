@@ -11,6 +11,7 @@ from app.domain.items import (
     ResponseFormat,
     check_against_curriculum,
 )
+from app.domain.misconceptions import MECHANICS_MISCONCEPTION_CATALOGUE
 
 # --- Normal cases ---------------------------------------------------------------------------
 
@@ -255,4 +256,95 @@ def test_unknown_objective_is_rejected(make_item, make_curriculum):
 def test_objective_must_belong_to_an_item_concept(make_item, make_curriculum):
     with pytest.raises(ValueError, match="objective LO-T2-01 belongs to T2, which is not in concept_node_ids"):
         check_against_curriculum(make_item(concept_node_ids=["T1"]), make_curriculum())
+
+
+# --- Misconception catalogue referential integrity ----------------------------------------------
+
+
+def test_valid_known_diagnostic_misconception_id(make_item, make_rationale):
+    item = make_item(
+        diagnostic_hypothesis_ids=("MEC-P1-001",),
+        distractor_rationales=[make_rationale("B", misconceptions=()), make_rationale("C", misconceptions=())],
+    )
+    assert MECHANICS_MISCONCEPTION_CATALOGUE.by_id["MEC-P1-001"].title == "Numerical value mistaken for physical quantity"
+
+
+def test_valid_known_diagnostic_misconception_ids(make_item, make_rationale):
+    item = make_item(
+        diagnostic_hypothesis_ids=("MEC-P1-001", "MEC-P2-001"),
+        distractor_rationales=[make_rationale("B", misconceptions=()), make_rationale("C", misconceptions=())],
+    )
+    assert MECHANICS_MISCONCEPTION_CATALOGUE.by_id["MEC-P1-001"].title == "Numerical value mistaken for physical quantity"
+    assert MECHANICS_MISCONCEPTION_CATALOGUE.by_id["MEC-P2-001"].title == "Magnitude addition ignores direction"
+
+
+def test_valid_known_distractor_misconception_id(make_item, make_rationale):
+    item = make_item(
+        distractor_rationales=[
+            make_rationale("B", misconceptions=("MEC-T2-001",)),
+            make_rationale("C", misconceptions=()),
+        ],
+    )
+    assert MECHANICS_MISCONCEPTION_CATALOGUE.by_id["MEC-T2-001"].title == "Steady motion requires a nonzero resultant"
+
+
+def test_unknown_but_correctly_formatted_id_rejected(make_item, make_curriculum, make_rationale):
+    with pytest.raises(ValueError, match="misconception IDs not found in catalogue"):
+        make_item(
+            diagnostic_hypothesis_ids=("MEC-T2-999",),
+            distractor_rationales=[make_rationale("B", misconceptions=()), make_rationale("C", misconceptions=())],
+        )
+
+
+def test_malformed_diagnostic_id_rejected(make_item, make_curriculum, make_rationale):
+    with pytest.raises(ValueError, match="not MEC-<node>-<nnn> ids"):
+        make_item(
+            diagnostic_hypothesis_ids=("MEC-T2-1",),
+            distractor_rationales=[make_rationale("B", misconceptions=()), make_rationale("C", misconceptions=())],
+        )
+
+
+def test_malformed_distractor_id_rejected(make_item, make_curriculum, make_rationale):
+    with pytest.raises(ValueError, match="not MEC-<node>-<nnn> ids"):
+        make_item(distractor_rationales=[make_rationale("B", misconceptions=("MEC-T2-1",))])
+
+
+def test_unknown_distractor_id_rejected(make_item, make_curriculum, make_rationale):
+    with pytest.raises(ValueError, match="misconception IDs not found in catalogue"):
+        make_item(distractor_rationales=[make_rationale("B", misconceptions=("MEC-T2-999",))])
+
+
+def test_duplicate_diagnostic_id_rejected(make_item, make_curriculum, make_rationale):
+    with pytest.raises(ValueError, match="diagnostic_hypothesis_ids: duplicate"):
+        make_item(
+            diagnostic_hypothesis_ids=("MEC-T2-001", "MEC-T2-001"),
+            distractor_rationales=[make_rationale("B", misconceptions=()), make_rationale("C", misconceptions=())],
+        )
+
+
+def test_duplicate_distractor_misconception_id_rejected(make_item, make_curriculum, make_rationale):
+    with pytest.raises(ValueError, match="distractor_rationales: duplicate values"):
+        make_item(distractor_rationales=[make_rationale("B", misconceptions=("MEC-T2-001", "MEC-T2-001"))])
+
+
+def test_all_twelve_seeded_catalogue_ids_resolve(make_item, make_curriculum):
+    all_ids = tuple(MECHANICS_MISCONCEPTION_CATALOGUE.records)
+    assert len(all_ids) == 12
+    for record in all_ids:
+        assert MECHANICS_MISCONCEPTION_CATALOGUE.by_id[record.misconception_id] is record
+
+
+def test_provisional_status_is_accepted(make_item, make_curriculum, make_rationale):
+    item = make_item(
+        diagnostic_hypothesis_ids=("MEC-T2-001",),
+        distractor_rationales=[make_rationale("B", misconceptions=()), make_rationale("C", misconceptions=())],
+    )
+    assert MECHANICS_MISCONCEPTION_CATALOGUE.get("MEC-T2-001").status.value == "provisional"
+    assert item.response_format is ResponseFormat.SINGLE_SELECT_MCQ
+
+
+def test_no_hardcoded_duplicate_catalogue(make_item):
+    referenced_titles = {MECHANICS_MISCONCEPTION_CATALOGUE.by_id[mid].title for mid in ("MEC-T1-001", "MEC-T2-001", "MEC-T3-001", "MEC-T4-001")}
+    assert "Steady motion requires a nonzero resultant" in referenced_titles
+    assert len(MECHANICS_MISCONCEPTION_CATALOGUE.records) == 12
 

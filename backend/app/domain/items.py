@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from app.domain.curriculum import Curriculum, normalize
+from app.domain.misconceptions import MECHANICS_MISCONCEPTION_CATALOGUE
 
 
 class ResponseFormat(str, Enum):
@@ -102,9 +103,14 @@ def _require_unique(values: tuple, label: str) -> None:
 
 
 def _require_misconception_ids(values: tuple, label: str) -> None:
-    bad = [v for v in values if not MISCONCEPTION_ID.match(v)]
-    if bad:
-        raise ValueError(f"{label}: not MEC-<node>-<nnn> ids {bad}")
+    bad_format = [v for v in values if not MISCONCEPTION_ID.match(v)]
+    if bad_format:
+        raise ValueError(f"{label}: not MEC-<node>-<nnn> ids {bad_format}")
+    bad_reference = [v for v in values if v not in MECHANICS_MISCONCEPTION_CATALOGUE.by_id]
+    if bad_reference:
+        raise ValueError(
+            f"{label}: misconception IDs not found in catalogue {bad_reference}",
+        )
 
 
 @dataclass(frozen=True)
