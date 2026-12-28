@@ -322,9 +322,9 @@ def test_duplicate_diagnostic_id_rejected(make_item, make_curriculum, make_ratio
         )
 
 
-def test_duplicate_distractor_misconception_id_rejected(make_item, make_curriculum, make_rationale):
+def test_duplicate_distractor_option_rejected(make_item, make_curriculum, make_rationale):
     with pytest.raises(ValueError, match="distractor_rationales: duplicate values"):
-        make_item(distractor_rationales=[make_rationale("B", misconceptions=("MEC-T2-001", "MEC-T2-001"))])
+        make_item(distractor_rationales=[make_rationale("B"), make_rationale("B")])
 
 
 def test_all_twelve_seeded_catalogue_ids_resolve(make_item, make_curriculum):
