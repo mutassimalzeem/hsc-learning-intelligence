@@ -66,6 +66,10 @@ Branch `feat/diagnostic-interpretation-contracts` adds `backend/app/domain/diagn
 
 Pytest: 58 interpretation, 73 evidence, 64 item and 49 misconception tests passed; 334 passed in the full suite. Deferred: reference and exposure resolution, persistence, diagnostic rules, teacher adjudication, confidence, mastery, blinded evaluation and remaining fixtures (including the four missing exact-version mappings for SDB-MEC-03/05).
 
+## Response-pinned assessment validation
+
+`IdentifiedDiagnosticEvidence` associates an unchanged raw observation with a caller-supplied response ID. `validate_assessment_against_evidence` checks that ID, the assessment item ID/version and the existing pinned evidence checks. Matching references do not establish database or learner identity, ownership, persistence or judgment accuracy. No scoring or interpretation was added; the four SDB-MEC-03/05 mappings remain unresolved.
+
 ## Explicit diagnostic assessment contracts v1
 
 Branch `feat/diagnostic-assessment-contracts` adds `backend/app/domain/diagnostic_assessment.py` and `backend/tests/test_diagnostic_assessment.py`; updates `docs/BACKEND_CONTRACTS_V1.md` and `TASKS.md`. Frozen assessment records preserve externally supplied selected-response and constructed-reasoning judgments against a response and exact item version. `not_assessed`, `unclear` and `contradictory` remain distinct; no answer-key comparison, reasoning classification or diagnostic hypothesis is produced.

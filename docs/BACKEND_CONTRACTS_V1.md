@@ -297,6 +297,8 @@ Immutable once submitted. Holds only what was observed, never a judgment.
 
 **Explicit pinned validation.** Construction checks raw shape, state and key cardinality without looking up an item. Call `validate_evidence_against_item(evidence, item)` separately with the authoritative `ItemVersion`. It compares the ID, version, family, format and ordered concept-node tuple, then requires distinct selections drawn from that version's `Option.key` values. Options can change across revisions; neither display text nor position establishes a key. Success returns `None`; mismatches raise a safe `ValidationError`. This does not establish the source's authority, check correctness, interpret reasoning or score the response.
 
+`IdentifiedDiagnosticEvidence(response_id, evidence)` binds a caller-supplied, nonblank, whitespace-free reference to an immutable raw observation without changing `DiagnosticEvidence`. The wrapper does not establish database identity, uniqueness, ownership, learner identity or persistence.
+
 ### 6.4 Score (separate from observation)
 
 | Field | Type | Req | Constraints / notes |
@@ -316,6 +318,8 @@ Immutable once submitted. Holds only what was observed, never a judgment.
 The in-memory subset adds `not_assessed` (no judgment supplied) for either component and `unclear` (reasoning not interpretable enough to decide). Neither means incorrect or incompatible. `not_applicable`, `no_response`, `missing`, `blank`, `irrelevant` and `pending_review` retain their separate meanings where applicable. Overall `status` (`not_assessed`, `pending_review`, `assessed`) is supplied, not inferred. No lifecycle or cross-field status rules are agreed.
 
 Optional `scored_by` records only `rule` or `teacher`; omission asserts no source. It does not establish approval. This is not the persistent `Score` above: identity resolution, version authority, source attribution per component, rule and timestamp tracking, review policy (Q-Z7) and teacher adjudication remain open. Manual examples cannot supply the four missing option mappings for `SDB-MEC-03`/`05`.
+
+**Explicit response pinning.** After construction, `validate_assessment_against_evidence(assessment, evidence, item)` checks the assessment against the wrapper's response ID and the supplied item's ID and version. It delegates raw provenance and option membership to section 6.3's pinned validator. Even identical submissions on one version require matching response references. Success returns `None`; mismatches raise field-specific `ValidationError`. The caller remains responsible for authoritative bindings. This check neither resolves references nor verifies or changes judgments.
 
 ## 7. Diagnostic result contract
 
