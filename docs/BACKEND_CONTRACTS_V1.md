@@ -311,6 +311,12 @@ Immutable once submitted. Holds only what was observed, never a judgment.
 
 `skipped` and `timed_out` responses always score `no_response`; they are missing evidence, not wrong answers.
 
+**Implemented subset — explicit assessment v1.** `DiagnosticAssessment` in `backend/app/domain/diagnostic_assessment.py` records externally supplied `selected_response_outcome` and `reasoning_assessment` against a response ID and exact item ID/version. It neither runs pinned validation nor compares keys, reads reasoning or produces an interpretation. `matches_key` can coexist with `contradictory` (scientifically incompatible); `does_not_match_key` can coexist with `compatible`.
+
+The in-memory subset adds `not_assessed` (no judgment supplied) for either component and `unclear` (reasoning not interpretable enough to decide). Neither means incorrect or incompatible. `not_applicable`, `no_response`, `missing`, `blank`, `irrelevant` and `pending_review` retain their separate meanings where applicable. Overall `status` (`not_assessed`, `pending_review`, `assessed`) is supplied, not inferred. No lifecycle or cross-field status rules are agreed.
+
+Optional `scored_by` records only `rule` or `teacher`; omission asserts no source. It does not establish approval. This is not the persistent `Score` above: identity resolution, version authority, source attribution per component, rule and timestamp tracking, review policy (Q-Z7) and teacher adjudication remain open. Manual examples cannot supply the four missing option mappings for `SDB-MEC-03`/`05`.
+
 ## 7. Diagnostic result contract
 
 **Implementation status — immutable in-memory subset.** `backend/app/domain/diagnostic_interpretation.py` records supplied `ConceptDiagnosis` values in a `DiagnosticInterpretation` for one explicit partition. It preserves abstention, competing hypotheses, prerequisite flags, next-step references and separate supporting, contradicting and contextual links. It neither consumes raw observations nor chooses statuses. A review candidate is not approval; `no_detected_gap` is not mastery.
