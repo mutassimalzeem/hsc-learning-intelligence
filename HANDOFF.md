@@ -60,6 +60,12 @@ Follow the [task board](TASKS.md) and [Phase 0 execution plan](docs/PHASE_0_EXEC
 
 Following PR #4 (`8bbffa9` on GitHub `main`; local taxonomy commit `1432e1e`), local branch `docs/assessment-specification-v1` adds [Assessment item specification v1](docs/research/ASSESSMENT_ITEM_SPECIFICATION_V1.md), [Mechanics assessment blueprint v1](docs/research/MECHANICS_ASSESSMENT_BLUEPRINT_V1.md) and [Synthetic diagnostic benchmark v1](docs/research/SYNTHETIC_DIAGNOSTIC_BENCHMARK_V1.md). All three documents remain provisional drafts: pilot board/year/syllabus applicability, approved textbook edition/rights, Bangla/English terminology, qualified Physics teacher review, blinded synthetic evaluation, diagnostic thresholds and pilot consent/safety approvals all remain open. No application code, scoring logic, dependencies or `.gitignore` edits were altered for this documentation milestone.
 
+## Immutable diagnostic interpretation contracts v1
+
+Branch `feat/diagnostic-interpretation-contracts` adds `backend/app/domain/diagnostic_interpretation.py` and `backend/tests/test_diagnostic_interpretation.py`; updates `docs/BACKEND_CONTRACTS_V1.md` section 7, `TASKS.md` and `HANDOFF.md`. Frozen `EvidenceLink`, `PrerequisiteFlag`, `DiagnosticNextStep`, `Hypothesis`, `ConceptDiagnosis` and `DiagnosticInterpretation` preserve supplied alternatives, contradictions and abstention in separate baseline or post-intervention snapshots. Manual examples test representation only, not inference or validity.
+
+Pytest: 58 interpretation, 73 evidence, 64 item and 49 misconception tests passed; 334 passed in the full suite. Deferred: reference and exposure resolution, persistence, diagnostic rules, teacher adjudication, confidence, mastery, blinded evaluation and remaining fixtures (including the four missing exact-version mappings for SDB-MEC-03/05).
+
 ## Version-pinned evidence validation
 
 After constructing raw evidence, callers can pass the authoritative `ItemVersion` to `validate_evidence_against_item` in `backend/app/domain/diagnostic_evidence.py`. It checks exact provenance (including node order) and distinct machine keys from that version only. It never reads the answer key or judges reasoning. The tests use synthetic item definitions, not approved items or benchmark mappings. `SDB-MEC-03` and `SDB-MEC-05` remain partial until the four exact-version mappings below are available. Teacher review and diagnostic validity remain open.
