@@ -63,7 +63,7 @@ All research gates remain open. See [execution plan](docs/PHASE_0_EXECUTION_PLAN
 - [x] Pure-Python mapped-answer diagnosis proof of concept and three unit tests are tracked in main; thresholds and misconception mappings are not teacher-validated.
 - [x] Fixture frontend is merged into main; it is not integrated with the Python prototype.
 - [/] Pure-Python domain foundations: curriculum, item, shared error handling and the 12-entry provisional Mechanics misconception catalogue have unit tests. PR #13 integrated item catalogue checks; `Q-Z2` lifecycle sign-off and qualified Physics teacher review remain open.
-- [/] [Diagnostic evidence v1](docs/BACKEND_CONTRACTS_V1.md#63-response-raw-observation): raw components and exposure provenance tested for synthetic `SDB-MEC-01` and `SDB-MEC-02` only. Remaining fixtures, interpretation rules, blinded teacher adjudication and diagnostic evaluation are still open.
+- [/] [Diagnostic evidence v1](docs/BACKEND_CONTRACTS_V1.md#63-response-raw-observation): complete raw records for synthetic `SDB-MEC-01` and `SDB-MEC-02`; partial coverage for `SDB-MEC-03` and `SDB-MEC-05` (four displayed selections without verified per-version option keys). Remaining fixtures, interpretation rules, blinded teacher adjudication and diagnostic evaluation are still open.
 - [/] Local test runtimes: backend pytest suite ran in the project venv on 29 Dec 2026; frontend runtime and suite not rechecked in this checkpoint.
 
 ## Fixture interface

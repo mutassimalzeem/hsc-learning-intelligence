@@ -1,6 +1,6 @@
 """Synthetic raw observations only; no reviewed items or automated judgments."""
 
-from dataclasses import FrozenInstanceError, replace
+from dataclasses import FrozenInstanceError, asdict, dataclass, replace
 
 import pytest
 
@@ -211,3 +211,142 @@ def test_constructed_only_observation_needs_no_selection(sdb_mec_02):
         replace(response, constructed_response=None)
     with pytest.raises(ValidationError):
         replace(response, selected_option_keys=["A"])
+
+
+@dataclass(frozen=True)
+class _PartialObservation:
+    """Test-only grouping: the benchmark gives display text, not a pinned option key."""
+
+    item: ItemProvenance
+    exposure: ExposureContext
+    displayed_answer: str
+    reasoning: ConstructedResponse
+
+
+P2_REASON = (
+    "Because the forces act in opposite directions along the x-axis, I subtract their magnitudes: "
+    "(+8 N) + (-3 N) = +4 N, so 4 N rightward."
+)
+T3_REASON = "Under the same 12 N resultant, doubling mass from 2 kg to 4 kg cuts acceleration in half."
+P4_REASON = "The line goes upward, so speed is increasing"
+T2_REASON = "Earlier the graph showed it was speeding up, so it needs a forward force."
+
+
+def _partial(item_id, family, node, stage, displayed_answer, text):
+    return _PartialObservation(
+        item=ItemProvenance(item_id, "v0.0.0-placeholder", family, "mcq_plus_constructed_reason", [node]),
+        exposure=ExposureContext(stage, "none"),
+        displayed_answer=displayed_answer,
+        reasoning=ConstructedResponse("provided", text),
+    )
+
+
+@pytest.fixture
+def sdb_mec_03():
+    return (
+        _partial(
+            "ITM-PHY1-P2-PLACEHOLDER-01", "FAM-P2-COLLINEAR-PLACEHOLDER-A", "P2",
+            "initial_diagnostic", "4 N rightward", P2_REASON,
+        ),
+        _partial(
+            "ITM-PHY1-T3-PLACEHOLDER-01", "FAM-T3-MASS-RATIO-PLACEHOLDER-A", "T3",
+            "initial_diagnostic", "6 m/s^2 vs 2 m/s^2", T3_REASON,
+        ),
+    )
+
+
+@pytest.fixture
+def sdb_mec_05():
+    return (
+        _partial(
+            "ITM-PHY1-P4-PLACEHOLDER-01", "FAM-P4-XT-VS-VT-PLACEHOLDER-A", "P4",
+            "prerequisite_check", "Velocity is increasing steadily", P4_REASON,
+        ),
+        _partial(
+            "ITM-PHY1-T2-PLACEHOLDER-03", "FAM-T2-GRAPH-LINKED-PLACEHOLDER-B", "T2",
+            "initial_diagnostic", "Nonzero rightward net force", T2_REASON,
+        ),
+    )
+
+
+def _assert_raw_parts(observation, item_id, family, node, stage, answer, text):
+    # Check the complete raw payload: no correctness, error, prerequisite verdict,
+    # misconception, diagnosis or mastery annotations belong on these components.
+    assert asdict(observation) == {
+        "item": {
+            "item_id": item_id,
+            "item_version": "v0.0.0-placeholder",
+            "item_family_id": family,
+            "concept_node_ids": (node,),
+            "response_format": ResponseFormat.MCQ_PLUS_CONSTRUCTED_REASON,
+        },
+        "exposure": {
+            "assessment_stage": stage,
+            "hint_or_repair_exposure": HintOrRepairExposure.NONE,
+            "intervention_assignment_id": None,
+        },
+        "displayed_answer": answer,
+        "reasoning": {"state": ConstructedState.PROVIDED, "text": text},
+    }
+
+
+def test_sdb_mec_03_preserves_both_numerical_selections_and_reasons(sdb_mec_03):
+    p2, t3 = sdb_mec_03
+    _assert_raw_parts(
+        p2, "ITM-PHY1-P2-PLACEHOLDER-01", "FAM-P2-COLLINEAR-PLACEHOLDER-A", "P2",
+        AssessmentStage.INITIAL_DIAGNOSTIC, "4 N rightward", P2_REASON,
+    )
+    _assert_raw_parts(
+        t3, "ITM-PHY1-T3-PLACEHOLDER-01", "FAM-T3-MASS-RATIO-PLACEHOLDER-A", "T3",
+        AssessmentStage.INITIAL_DIAGNOSTIC, "6 m/s^2 vs 2 m/s^2", T3_REASON,
+    )
+
+
+def test_sdb_mec_05_keeps_prerequisite_and_target_separate(sdb_mec_05):
+    screener, target = sdb_mec_05
+    _assert_raw_parts(
+        screener, "ITM-PHY1-P4-PLACEHOLDER-01", "FAM-P4-XT-VS-VT-PLACEHOLDER-A", "P4",
+        AssessmentStage.PREREQUISITE_CHECK, "Velocity is increasing steadily", P4_REASON,
+    )
+    _assert_raw_parts(
+        target, "ITM-PHY1-T2-PLACEHOLDER-03", "FAM-T2-GRAPH-LINKED-PLACEHOLDER-B", "T2",
+        AssessmentStage.INITIAL_DIAGNOSTIC, "Nonzero rightward net force", T2_REASON,
+    )
+
+
+@pytest.fixture(params=["sdb_mec_03", "sdb_mec_05"])
+def partial_case(request):
+    return request.getfixturevalue(request.param)
+
+
+def test_display_only_selections_cannot_complete_an_answered_record(partial_case):
+    for observation in partial_case:
+        # A missing mapping is not a skip. Never pass the label itself as a key.
+        with pytest.raises(ValidationError):
+            DiagnosticEvidence(
+                item=observation.item,
+                exposure=observation.exposure,
+                response_state=ResponseState.ANSWERED,
+                selected_option_keys=(),
+                constructed_response=observation.reasoning,
+            )
+
+
+def test_partial_observations_and_their_components_are_immutable(partial_case):
+    for observation in partial_case:
+        with pytest.raises(FrozenInstanceError):
+            observation.displayed_answer = "changed"
+        with pytest.raises(FrozenInstanceError):
+            observation.item.concept_node_ids = ()
+        with pytest.raises(FrozenInstanceError):
+            observation.exposure.hint_or_repair_exposure = HintOrRepairExposure.HINT_SHOWN
+        with pytest.raises(FrozenInstanceError):
+            observation.reasoning.text = "changed"
+
+
+def test_replacing_reasoning_preserves_a_known_selection(sdb_mec_02):
+    # Exercise the real keyed contract only where the benchmark supplies a key.
+    changed = replace(sdb_mec_02, constructed_response=ConstructedResponse("blank"))
+    assert changed.selected_option_keys == sdb_mec_02.selected_option_keys == ("A",)
+    assert changed.constructed_response.state is ConstructedState.BLANK
+    assert sdb_mec_02.constructed_response.text == ROPE_REASON
