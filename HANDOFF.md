@@ -2,6 +2,10 @@
 
 Snapshot: 18 Nov 2026. Evidence labels follow the [Phase 0 plan](docs/PHASE_0_EXECUTION_PLAN.md).
 
+## P0-1 source register - 29 Dec 2026
+
+[Project source register](docs/research/SOURCE_REGISTER.md) indexes 20 external references and six separate unverified leads across the Phase 0 plan and six research documents. It preserves the November/December access limits; this was not a live source recheck. Assign named owners and review dates, resolve incomplete references and collect missing local learning and competitor evidence. No student validation, teacher approval or Phase 0 exit is implied.
+
 ## Git baseline
 
 **Verified repository fact:** local branch `docs/reconcile-project-state`, based on `0c62587` (`Merge pull request #3 from nubay3t/Tahsin/Cursor_work`). After `git fetch origin`, `git rev-list --left-right --count main...origin/main` returned `0 0`. This is a base-commit snapshot; documentation edits are uncommitted. The pre-existing `.gitignore` addition `*.gdoc` belongs to the user and is excluded from this task.
