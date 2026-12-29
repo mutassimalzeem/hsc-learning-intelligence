@@ -66,6 +66,12 @@ Branch `feat/diagnostic-interpretation-contracts` adds `backend/app/domain/diagn
 
 Pytest: 58 interpretation, 73 evidence, 64 item and 49 misconception tests passed; 334 passed in the full suite. Deferred: reference and exposure resolution, persistence, diagnostic rules, teacher adjudication, confidence, mastery, blinded evaluation and remaining fixtures (including the four missing exact-version mappings for SDB-MEC-03/05).
 
+## Explicit diagnostic assessment contracts v1
+
+Branch `feat/diagnostic-assessment-contracts` adds `backend/app/domain/diagnostic_assessment.py` and `backend/tests/test_diagnostic_assessment.py`; updates `docs/BACKEND_CONTRACTS_V1.md` and `TASKS.md`. Frozen assessment records preserve externally supplied selected-response and constructed-reasoning judgments against a response and exact item version. `not_assessed`, `unclear` and `contradictory` remain distinct; no answer-key comparison, reasoning classification or diagnostic hypothesis is produced.
+
+Pytest: 49 assessment, 73 evidence, 58 interpretation, 64 item and 49 misconception tests passed; 383 passed in the full suite. Deferred: assessment-source policy, component-level review provenance, reference resolution, persistence, teacher adjudication, diagnostic rules, confidence, mastery and the four exact-version option mappings for SDB-MEC-03/05. No teacher approval or diagnostic validity is claimed.
+
 ## Version-pinned evidence validation
 
 After constructing raw evidence, callers can pass the authoritative `ItemVersion` to `validate_evidence_against_item` in `backend/app/domain/diagnostic_evidence.py`. It checks exact provenance (including node order) and distinct machine keys from that version only. It never reads the answer key or judges reasoning. The tests use synthetic item definitions, not approved items or benchmark mappings. `SDB-MEC-03` and `SDB-MEC-05` remain partial until the four exact-version mappings below are available. Teacher review and diagnostic validity remain open.
