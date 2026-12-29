@@ -60,6 +60,10 @@ Follow the [task board](TASKS.md) and [Phase 0 execution plan](docs/PHASE_0_EXEC
 
 Following PR #4 (`8bbffa9` on GitHub `main`; local taxonomy commit `1432e1e`), local branch `docs/assessment-specification-v1` adds [Assessment item specification v1](docs/research/ASSESSMENT_ITEM_SPECIFICATION_V1.md), [Mechanics assessment blueprint v1](docs/research/MECHANICS_ASSESSMENT_BLUEPRINT_V1.md) and [Synthetic diagnostic benchmark v1](docs/research/SYNTHETIC_DIAGNOSTIC_BENCHMARK_V1.md). All three documents remain provisional drafts: pilot board/year/syllabus applicability, approved textbook edition/rights, Bangla/English terminology, qualified Physics teacher review, blinded synthetic evaluation, diagnostic thresholds and pilot consent/safety approvals all remain open. No application code, scoring logic, dependencies or `.gitignore` edits were altered for this documentation milestone.
 
+## Version-pinned evidence validation
+
+After constructing raw evidence, callers can pass the authoritative `ItemVersion` to `validate_evidence_against_item` in `backend/app/domain/diagnostic_evidence.py`. It checks exact provenance (including node order) and distinct machine keys from that version only. It never reads the answer key or judges reasoning. The tests use synthetic item definitions, not approved items or benchmark mappings. `SDB-MEC-03` and `SDB-MEC-05` remain partial until the four exact-version mappings below are available. Teacher review and diagnostic validity remain open.
+
 ## Synthetic raw observation coverage after PR #14
 
 `SDB-MEC-01` and `SDB-MEC-02` have complete raw `DiagnosticEvidence` fixtures. [Benchmark §8](docs/research/SYNTHETIC_DIAGNOSTIC_BENCHMARK_V1.md) cases `SDB-MEC-03` (P2/T3) and `SDB-MEC-05` (P4 screener/T2 target) have **partial** coverage: four separate immutable test records preserve provenance, stage, no exposure and verbatim reasoning. Part 1 display text is fixture metadata only.

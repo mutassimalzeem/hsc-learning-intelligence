@@ -147,3 +147,24 @@ class DiagnosticEvidence:
             raise ValidationError("This format requires a constructed component and no option keys.")
         if fmt is ResponseFormat.MCQ_PLUS_CONSTRUCTED_REASON and reason is None:
             raise ValidationError("Record the requested reasoning state, including when missing.")
+
+
+def validate_evidence_against_item(evidence: DiagnosticEvidence, item: ItemVersion) -> None:
+    """Check provenance and option references against a caller-supplied version, not its answer key."""
+    if evidence.item != ItemProvenance.from_item(item):
+        raise ValidationError(
+            "Evidence provenance does not match the supplied item version.",
+            field="item", issue="provenance_mismatch",
+        )
+
+    selected = evidence.selected_option_keys
+    if len(set(selected)) != len(selected):
+        raise ValidationError(
+            "Selected option keys must be distinct.",
+            field="selected_option_keys", issue="duplicate",
+        )
+    if not {option.key for option in item.options}.issuperset(selected):
+        raise ValidationError(
+            "Selected option key not found on the supplied item version.",
+            field="selected_option_keys", issue="unknown_key",
+        )
