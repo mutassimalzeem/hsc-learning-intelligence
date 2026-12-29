@@ -8,13 +8,13 @@ Before the 29 Dec 2026 research sprint, the [project source register](docs/resea
 
 ## Research sprint checkpoint — 29 Dec 2026
 
-**Verified repository fact:** current branch `docs/phase-0-research-sprint`; `HEAD` and fetched `origin/main` both point to `8d4ea447801d32e850a0f8594f90b2a7c5a1397b`. The worktree was clean at preflight. The documentation-only research changes listed below are now uncommitted on this branch; no application code, diagnostic behavior, dependencies, persistence, API or `.gitignore` changes were made. No commit, push or PR has yet been created for this sprint.
+**Verified repository fact:** branch `docs/phase-0-research-sprint` is pushed and based on fetched `origin/main` at `8d4ea447801d32e850a0f8594f90b2a7c5a1397b`. Research commit `28b0590` is included in [PR #21](https://github.com/mutassimalzeem/hsc-learning-intelligence/pull/21), which is open and unmerged. This handoff correction is also part of that PR. The worktree was clean at preflight. No application code, diagnostic behavior, dependencies, persistence, API or `.gitignore` changes were made.
 
 - [P0-1 source register](docs/research/SOURCE_REGISTER.md) now records ten compared public product sources (C1-C10), one unavailable lead (C11), five new research records (R14-R18), updated U1-U4 dispositions, access methods, limitations, proposed role owners and proposed review dates. Named owners and follow-up are unresolved; P0-1 remains open.
 - [P0-2 curriculum verification](docs/research/HSC_CURRICULUM_VERIFICATION_V1.md) treats HSC 2027 and 2028 separately and crosswalks the eight proposed nodes to the NCTB 2012 baseline. No board, cohort, applicable syllabus/amendments, examination structure, approved textbook edition or reuse rights were established; no teacher reviewed the mapping. P0-2 remains open.
 - [P0-3 competitor analysis](docs/research/COMPETITOR_AND_SUBSTITUTE_ANALYSIS_V1.md) compares ten public alternatives. Vendor claims are not independently tested; the diagnosis-first differentiation hypothesis remains unproven. P0-3 remains open.
 - [P0-4 learning-problem evidence](docs/research/HSC_PHYSICS_LEARNING_PROBLEM_EVIDENCE_V1.md) resolves U1/U2 to one Bangladesh-related undergraduate-perceptions study, leaves U3 unresolved, and partially matches U4 to a related Indonesian FCI paper with inconsistent abstract percentages. No Bangladesh HSC-specific learner study or local taxonomy validation was verified. P0-4 remains open.
-- Documentation validation for this checkpoint: no application tests were run. The final `git diff --check` and scope review are pending at this checkpoint.
+- Documentation validation: `git diff --check` passed; relative Markdown file links and heading anchors in the changed documents resolve; scope review confirms six Markdown files only. No application tests were run because this is documentation-only work.
 
 The [task board](TASKS.md) keeps P0-1 through P0-4 open/in progress and P0-9 incomplete. No student data were collected, no students or competitors were contacted, and no product, teacher approval, prevalence, pilot readiness or market-fit claim is made.
 
