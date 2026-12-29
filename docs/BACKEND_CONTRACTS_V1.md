@@ -289,6 +289,12 @@ Immutable once submitted. Holds only what was observed, never a judgment.
 
 `item_family_id` and suitability are read from the referenced immutable version, not copied.
 
+**Implemented subset — diagnostic evidence v1.** `backend/app/domain/diagnostic_evidence.py` is an in-memory observation, not the complete session `Response` or a persistence schema. `ItemProvenance.from_item` projects the pinned version's ID, version, family, format and nodes for both parts without copying the item, key or rubric. Synthetic fixtures can supply placeholder provenance directly; this does not verify an authored item exists.
+
+`DiagnosticEvidence` keeps Part 1 keys independent of Part 2 text. For an answered `mcq_plus_constructed_reason`, record `provided` (verbatim text), `blank` (explicit blank) or `missing` (requested but no capture); `None` is not a substitute for a missing requested part. This local `missing` distinction extends the proposed two-state capture above for benchmark §7. `skipped` and `timed_out` describe the whole response. Only an explicit learner report sets `self_reported_uncertainty`; false does not establish certainty. Correctness, contradiction and irrelevance are not raw states (C11).
+
+`ExposureContext` retains stage and hint/repair exposure separately (C5), with assignment linkage for repair, transfer and delayed stages. The two baseline fixtures use `initial_diagnostic` + `none`; even uncued transfer with `none` retains its later stage. No partition is assigned, no baseline is rewritten and no scoring or interpretation is implemented. The [benchmark](research/SYNTHETIC_DIAGNOSTIC_BENCHMARK_V1.md) remains provisional pending qualified Physics teacher review and blinded adjudication.
+
 ### 6.4 Score (separate from observation)
 
 | Field | Type | Req | Constraints / notes |
