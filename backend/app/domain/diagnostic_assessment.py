@@ -4,8 +4,13 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import TypeVar
 
+from app.domain.diagnostic_evidence import (
+    IdentifiedDiagnosticEvidence,
+    validate_evidence_against_item,
+    validate_response_id,
+)
 from app.domain.errors import ValidationError
-from app.domain.items import ITEM_ID, ITEM_VERSION
+from app.domain.items import ITEM_ID, ITEM_VERSION, ItemVersion
 
 
 class SelectionAssessment(str, Enum):
@@ -64,8 +69,7 @@ class DiagnosticAssessment:
     scored_by: AssessmentSource | None = None
 
     def __post_init__(self) -> None:
-        if not isinstance(self.response_id, str) or not self.response_id or any(c.isspace() for c in self.response_id):
-            raise ValidationError("Invalid response reference.", field="response_id", issue="invalid_format")
+        validate_response_id(self.response_id)
         if not isinstance(self.item_id, str) or not ITEM_ID.fullmatch(self.item_id):
             raise ValidationError("Invalid item reference.", field="item_id", issue="invalid_format")
         if not isinstance(self.item_version, str) or not ITEM_VERSION.fullmatch(self.item_version):
@@ -78,3 +82,25 @@ class DiagnosticAssessment:
         object.__setattr__(self, "status", _enum(self.status, AssessmentStatus, "status"))
         if self.scored_by is not None:
             object.__setattr__(self, "scored_by", _enum(self.scored_by, AssessmentSource, "scored_by"))
+
+
+def validate_assessment_against_evidence(
+    assessment: DiagnosticAssessment,
+    evidence: IdentifiedDiagnosticEvidence,
+    item: ItemVersion,
+) -> None:
+    """Check supplied references and pinned evidence, never the judgments themselves."""
+    if assessment.response_id != evidence.response_id:
+        raise ValidationError(
+            "Assessment and evidence reference different responses.",
+            field="response_id", issue="mismatch",
+        )
+    if assessment.item_id != item.item_id:
+        raise ValidationError(
+            "Assessment references a different item.", field="item_id", issue="mismatch",
+        )
+    if assessment.item_version != item.item_version:
+        raise ValidationError(
+            "Assessment references a different item version.", field="item_version", issue="mismatch",
+        )
+    validate_evidence_against_item(evidence.evidence, item)

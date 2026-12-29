@@ -149,6 +149,25 @@ class DiagnosticEvidence:
             raise ValidationError("Record the requested reasoning state, including when missing.")
 
 
+def validate_response_id(response_id: str) -> None:
+    """Check reference shape only, not existence or ownership."""
+    if not isinstance(response_id, str) or not response_id or any(c.isspace() for c in response_id):
+        raise ValidationError("Invalid response reference.", field="response_id", issue="invalid_format")
+
+
+@dataclass(frozen=True)
+class IdentifiedDiagnosticEvidence:
+    """Associate a caller-supplied response reference with an unchanged raw observation."""
+
+    response_id: str
+    evidence: DiagnosticEvidence
+
+    def __post_init__(self) -> None:
+        validate_response_id(self.response_id)
+        if not isinstance(self.evidence, DiagnosticEvidence):
+            raise ValidationError("Expected diagnostic evidence.", field="evidence", issue="invalid_type")
+
+
 def validate_evidence_against_item(evidence: DiagnosticEvidence, item: ItemVersion) -> None:
     """Check provenance and option references against a caller-supplied version, not its answer key."""
     if evidence.item != ItemProvenance.from_item(item):
