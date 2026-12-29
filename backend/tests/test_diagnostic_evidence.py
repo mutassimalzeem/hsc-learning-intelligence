@@ -13,9 +13,10 @@ from app.domain.diagnostic_evidence import (
     HintOrRepairExposure,
     ItemProvenance,
     ResponseState,
+    validate_evidence_against_item,
 )
 from app.domain.errors import ValidationError
-from app.domain.items import ResponseFormat
+from app.domain.items import CorrectAnswer, ResponseFormat
 
 
 @pytest.fixture
@@ -350,3 +351,113 @@ def test_replacing_reasoning_preserves_a_known_selection(sdb_mec_02):
     assert changed.selected_option_keys == sdb_mec_02.selected_option_keys == ("A",)
     assert changed.constructed_response.state is ConstructedState.BLANK
     assert sdb_mec_02.constructed_response.text == ROPE_REASON
+
+
+# Pinned validation uses test-authored items, never benchmark placeholder mappings.
+def _evidence_for(item, keys=(), *, reason=None, state=ResponseState.ANSWERED):
+    return DiagnosticEvidence(
+        item=ItemProvenance.from_item(item),
+        exposure=ExposureContext("initial_diagnostic", "none"),
+        response_state=state,
+        selected_option_keys=keys,
+        constructed_response=reason,
+    )
+
+
+@pytest.mark.parametrize("key", ["A", "B"])
+def test_pinned_validation_accepts_both_keyed_answer_and_distractor(make_item, key):
+    item = make_item(concept_node_ids=("T2", "T3"))
+    evidence = _evidence_for(item, (key,))
+    assert validate_evidence_against_item(evidence, item) is None
+
+
+def test_pinned_validation_accepts_multiple_distinct_selections(make_item):
+    item = make_item(response_format="multi_select")
+    evidence = _evidence_for(item, ("C", "A"))
+    assert validate_evidence_against_item(evidence, item) is None
+    assert evidence.selected_option_keys == ("C", "A")
+
+
+def test_pinned_validation_accepts_constructed_only_without_keys(make_item):
+    item = make_item(
+        response_format="short_constructed_response", options=(), distractor_rationales=(),
+        diagnostic_hypothesis_ids=(), correct_answer=CorrectAnswer((), "Synthetic rubric"),
+    )
+    evidence = _evidence_for(item, reason=ConstructedResponse("provided", "  Synthetic text.\n"))
+    assert validate_evidence_against_item(evidence, item) is None
+    assert evidence.constructed_response.text == "  Synthetic text.\n"
+
+
+@pytest.mark.parametrize("state", [ResponseState.SKIPPED, ResponseState.TIMED_OUT])
+def test_pinned_validation_checks_provenance_even_without_a_selection(make_item, state):
+    item = make_item()
+    evidence = _evidence_for(item, state=state)
+    assert validate_evidence_against_item(evidence, item) is None
+    with pytest.raises(ValidationError):
+        validate_evidence_against_item(evidence, replace(item, item_version="v2.0.0"))
+
+
+@pytest.mark.parametrize("field, value", [
+    ("item_id", "ITM-PHY1-T2-0002"),
+    ("item_version", "v0.1.0-other"),
+    ("item_family_id", "FAM-T2-OTHER"),
+    ("response_format", ResponseFormat.MULTI_SELECT),
+    ("concept_node_ids", ("T2",)),
+    ("concept_node_ids", ("T3", "T2")),
+])
+def test_existing_key_does_not_excuse_mismatched_provenance(make_item, field, value):
+    item = make_item(concept_node_ids=("T2", "T3"))
+    evidence = _evidence_for(item, ("B",))
+    mismatch = replace(evidence.item, **{field: value})
+    with pytest.raises(ValidationError) as exc:
+        validate_evidence_against_item(replace(evidence, item=mismatch), item)
+    assert exc.value.details[0].field == "item"
+
+
+@pytest.mark.parametrize("keys", [("A", "A"), ("A", "unknown")])
+def test_pinned_validation_checks_every_key_and_rejects_duplicates(make_item, keys):
+    item = make_item(response_format="multi_select")
+    evidence = _evidence_for(item, keys)
+    with pytest.raises(ValidationError) as exc:
+        validate_evidence_against_item(evidence, item)
+    assert exc.value.details[0].field == "selected_option_keys"
+
+
+@pytest.mark.parametrize("change", [{"item_id": "ITM-PHY1-T2-0002"}, {"item_version": "v2.0.0"}])
+def test_option_key_does_not_transfer_between_items_or_versions(make_item, make_option, make_rationale, change):
+    pinned = make_item()
+    other = replace(
+        pinned, **change,
+        options=(*pinned.options, make_option("D")),
+        distractor_rationales=(*pinned.distractor_rationales, make_rationale("D")),
+    )
+    validate_evidence_against_item(_evidence_for(other, ("D",)), other)
+    with pytest.raises(ValidationError):
+        validate_evidence_against_item(_evidence_for(pinned, ("D",)), pinned)
+
+
+def test_display_text_is_not_an_option_key(make_item):
+    item = make_item()
+    evidence = _evidence_for(item, (item.options[0].text,))
+    with pytest.raises(ValidationError):
+        validate_evidence_against_item(evidence, item)
+
+
+@pytest.mark.parametrize("key", ["B", "unrecognized-selection"])
+def test_pinned_validation_preserves_inputs_and_keeps_errors_private(make_item, key):
+    item = make_item(
+        response_format="mcq_plus_constructed_reason", requires_constructed_reason=True,
+        correct_answer=CorrectAnswer(("A",), "Synthetic rubric"),
+    )
+    text = "  Synthetic private reasoning.\n"
+    evidence = _evidence_for(item, (key,), reason=ConstructedResponse("provided", text))
+    before = asdict(item), asdict(evidence)
+    if key == "B":
+        assert validate_evidence_against_item(evidence, item) is None
+    else:
+        with pytest.raises(ValidationError) as exc:
+            validate_evidence_against_item(evidence, item)
+        for output in (str(exc.value), repr(exc.value), str(exc.value.to_dict())):
+            assert text.strip() not in output
+            assert key not in output
+    assert (asdict(item), asdict(evidence)) == before

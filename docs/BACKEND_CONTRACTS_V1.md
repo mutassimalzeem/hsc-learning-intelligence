@@ -295,6 +295,8 @@ Immutable once submitted. Holds only what was observed, never a judgment.
 
 `ExposureContext` retains stage and hint/repair exposure separately (C5), with assignment linkage for repair, transfer and delayed stages. The two baseline fixtures use `initial_diagnostic` + `none`; even uncued transfer with `none` retains its later stage. No partition is assigned, no baseline is rewritten and no scoring or interpretation is implemented. The [benchmark](research/SYNTHETIC_DIAGNOSTIC_BENCHMARK_V1.md) remains provisional pending qualified Physics teacher review and blinded adjudication.
 
+**Explicit pinned validation.** Construction checks raw shape, state and key cardinality without looking up an item. Call `validate_evidence_against_item(evidence, item)` separately with the authoritative `ItemVersion`. It compares the ID, version, family, format and ordered concept-node tuple, then requires distinct selections drawn from that version's `Option.key` values. Options can change across revisions; neither display text nor position establishes a key. Success returns `None`; mismatches raise a safe `ValidationError`. This does not establish the source's authority, check correctness, interpret reasoning or score the response.
+
 ### 6.4 Score (separate from observation)
 
 | Field | Type | Req | Constraints / notes |
