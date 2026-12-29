@@ -1,12 +1,24 @@
 # Repository handoff
 
-Snapshot: 18 Nov 2026. Evidence labels follow the [Phase 0 plan](docs/PHASE_0_EXECUTION_PLAN.md).
+Historical repository snapshot: 18 Nov 2026. Research updates below are dated 29 Dec 2026; older implementation and test notes remain historical unless explicitly rechecked. Evidence labels follow the [Phase 0 plan](docs/PHASE_0_EXECUTION_PLAN.md).
 
-## P0-1 source register - 29 Dec 2026
+## P0-1 source register — historical pre-sprint audit
 
-[Project source register](docs/research/SOURCE_REGISTER.md) indexes 20 external references and six separate unverified leads across the Phase 0 plan and six research documents. It preserves the November/December access limits; this was not a live source recheck. Assign named owners and review dates, resolve incomplete references and collect missing local learning and competitor evidence. No student validation, teacher approval or Phase 0 exit is implied.
+Before the 29 Dec 2026 research sprint, the [project source register](docs/research/SOURCE_REGISTER.md) audit counted 20 distinct external references and six separate unverified leads across the Phase 0 plan and six research documents. That historical count excludes the new C1-C10 and R14-R18 records now indexed in the register. The pre-sprint audit preserved November/December access limits and was not a live source recheck. Named owners and follow-up remain unresolved; no student validation, teacher approval or Phase 0 exit is implied.
 
-## Git baseline
+## Research sprint checkpoint — 29 Dec 2026
+
+**Verified repository fact:** current branch `docs/phase-0-research-sprint`; `HEAD` and fetched `origin/main` both point to `8d4ea447801d32e850a0f8594f90b2a7c5a1397b`. The worktree was clean at preflight. The documentation-only research changes listed below are now uncommitted on this branch; no application code, diagnostic behavior, dependencies, persistence, API or `.gitignore` changes were made. No commit, push or PR has yet been created for this sprint.
+
+- [P0-1 source register](docs/research/SOURCE_REGISTER.md) now records ten compared public product sources (C1-C10), one unavailable lead (C11), five new research records (R14-R18), updated U1-U4 dispositions, access methods, limitations, proposed role owners and proposed review dates. Named owners and follow-up are unresolved; P0-1 remains open.
+- [P0-2 curriculum verification](docs/research/HSC_CURRICULUM_VERIFICATION_V1.md) treats HSC 2027 and 2028 separately and crosswalks the eight proposed nodes to the NCTB 2012 baseline. No board, cohort, applicable syllabus/amendments, examination structure, approved textbook edition or reuse rights were established; no teacher reviewed the mapping. P0-2 remains open.
+- [P0-3 competitor analysis](docs/research/COMPETITOR_AND_SUBSTITUTE_ANALYSIS_V1.md) compares ten public alternatives. Vendor claims are not independently tested; the diagnosis-first differentiation hypothesis remains unproven. P0-3 remains open.
+- [P0-4 learning-problem evidence](docs/research/HSC_PHYSICS_LEARNING_PROBLEM_EVIDENCE_V1.md) resolves U1/U2 to one Bangladesh-related undergraduate-perceptions study, leaves U3 unresolved, and partially matches U4 to a related Indonesian FCI paper with inconsistent abstract percentages. No Bangladesh HSC-specific learner study or local taxonomy validation was verified. P0-4 remains open.
+- Documentation validation for this checkpoint: no application tests were run. The final `git diff --check` and scope review are pending at this checkpoint.
+
+The [task board](TASKS.md) keeps P0-1 through P0-4 open/in progress and P0-9 incomplete. No student data were collected, no students or competitors were contacted, and no product, teacher approval, prevalence, pilot readiness or market-fit claim is made.
+
+## Historical Git baseline — 18 Nov 2026
 
 **Verified repository fact:** local branch `docs/reconcile-project-state`, based on `0c62587` (`Merge pull request #3 from nubay3t/Tahsin/Cursor_work`). After `git fetch origin`, `git rev-list --left-right --count main...origin/main` returned `0 0`. This is a base-commit snapshot; documentation edits are uncommitted. The pre-existing `.gitignore` addition `*.gdoc` belongs to the user and is excluded from this task.
 
