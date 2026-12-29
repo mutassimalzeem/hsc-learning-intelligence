@@ -313,6 +313,10 @@ Immutable once submitted. Holds only what was observed, never a judgment.
 
 ## 7. Diagnostic result contract
 
+**Implementation status — immutable in-memory subset.** `backend/app/domain/diagnostic_interpretation.py` records supplied `ConceptDiagnosis` values in a `DiagnosticInterpretation` for one explicit partition. It preserves abstention, competing hypotheses, prerequisite flags, next-step references and separate supporting, contradicting and contextual links. It neither consumes raw observations nor chooses statuses. A review candidate is not approval; `no_detected_gap` is not mastery.
+
+Constructors check structure, Mechanics nodes and catalogue membership. Callers must supply safe metadata, never learner text in link notes. Response, score, competitor, action and template references are not resolved. Future integration must derive and verify the partition from linked exposure (§3.4, I-14), resolve identities and pinned versions, and handle storage and history. The full `DiagnosticResult` and `TeacherReview` below remain proposed. Family independence, evidence rules, confidence and mastery require separate design and teacher adjudication.
+
 Results are derived, append-only snapshots. A new evaluation never edits an old result; it creates a new one that may point to `supersedes_result_id`.
 
 ### 7.1 DiagnosticResult
