@@ -2,13 +2,24 @@
 
 Historical repository snapshot: 18 Nov 2026. Research updates below are dated 29 Dec 2026; older implementation and test notes remain historical unless explicitly rechecked. Evidence labels follow the [Phase 0 plan](docs/PHASE_0_EXECUTION_PLAN.md).
 
+## P0-7 pilot-readiness draft checkpoint — 30 Dec 2026
+
+**Verified repository fact:** Based on `main` at `9c0fa7e`, this documentation-only checkpoint adds four provisional drafts:
+
+- [Pilot readiness and student safety](docs/research/PILOT_READINESS_AND_STUDENT_SAFETY_V1.md) compares access options and proposes supervision, responsibilities, risks and escalation for a possible HSC Physics Mechanics activity.
+- [Consent and withdrawal](docs/research/PILOT_CONSENT_AND_WITHDRAWAL_DRAFT_V1.md) separates institutional, guardian and student permissions, voluntary participation and withdrawal. It is not approved for distribution.
+- [Data minimization and retention](docs/research/PILOT_DATA_MINIMIZATION_AND_RETENTION_V1.md) maps candidate fields to purposes, restricted access and deletion questions. No retention period or provider is approved.
+- [Go/no-go checklist](docs/research/PILOT_GO_NO_GO_CHECKLIST_V1.md) records **`PAUSE`** for a live pilot. This is not a P0-9 decision, legal clearance or authorization to recruit, contact students or collect real student data.
+
+**Open question:** Contributors must identify accountable owners and qualified reviewers. Board, cohort, curriculum and content review, supervised access, permissions, safeguarding, privacy/security controls, retention/deletion rules and independent diagnostic evaluation remain unresolved. [P0-7](TASKS.md) stays in progress; P0-8 metrics and P0-9 exit review remain open. No application behavior or dependencies changed.
+
 ## P0-1 source register — historical pre-sprint audit
 
 Before the 29 Dec 2026 research sprint, the [project source register](docs/research/SOURCE_REGISTER.md) audit counted 20 distinct external references and six separate unverified leads across the Phase 0 plan and six research documents. That historical count excludes the new C1-C10 and R14-R18 records now indexed in the register. The pre-sprint audit preserved November/December access limits and was not a live source recheck. Named owners and follow-up remain unresolved; no student validation, teacher approval or Phase 0 exit is implied.
 
 ## Research sprint checkpoint — 29 Dec 2026
 
-**Verified repository fact:** branch `docs/phase-0-research-sprint` is pushed and based on fetched `origin/main` at `8d4ea447801d32e850a0f8594f90b2a7c5a1397b`. Research commit `28b0590` is included in [PR #21](https://github.com/mutassimalzeem/hsc-learning-intelligence/pull/21), which is open and unmerged. This handoff correction is also part of that PR. The worktree was clean at preflight. No application code, diagnostic behavior, dependencies, persistence, API or `.gitignore` changes were made.
+**Verified repository fact:** branch `docs/phase-0-research-sprint` is pushed and based on fetched `origin/main` at `8d4ea447801d32e850a0f8594f90b2a7c5a1397b`. Research commit `28b0590` is included in [PR #21](https://github.com/mutassimalzeem/hsc-learning-intelligence/pull/21), which was subsequently merged into `main` at `9c0fa7e`. This handoff correction is also part of that PR. The worktree was clean at preflight. No application code, diagnostic behavior, dependencies, persistence, API or `.gitignore` changes were made.
 
 - [P0-1 source register](docs/research/SOURCE_REGISTER.md) now records ten compared public product sources (C1-C10), one unavailable lead (C11), five new research records (R14-R18), updated U1-U4 dispositions, access methods, limitations, proposed role owners and proposed review dates. Named owners and follow-up are unresolved; P0-1 remains open.
 - [P0-2 curriculum verification](docs/research/HSC_CURRICULUM_VERIFICATION_V1.md) treats HSC 2027 and 2028 separately and crosswalks the eight proposed nodes to the NCTB 2012 baseline. No board, cohort, applicable syllabus/amendments, examination structure, approved textbook edition or reuse rights were established; no teacher reviewed the mapping. P0-2 remains open.
