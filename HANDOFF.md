@@ -2,6 +2,17 @@
 
 Historical repository snapshot: 18 Nov 2026. Research updates below are dated 29 Dec 2026; older implementation and test notes remain historical unless explicitly rechecked. Evidence labels follow the [Phase 0 plan](docs/PHASE_0_EXECUTION_PLAN.md).
 
+## P0-8 diagnostic and learning evaluation draft checkpoint — 30 Dec 2026
+
+**Verified repository fact:** On branch `docs/p0-8-diagnostic-evaluation-protocol`, based on `main` at `98d697d`, this documentation-only draft adds four provisional research documents:
+
+- [Diagnostic evaluation protocol](docs/research/DIAGNOSTIC_EVALUATION_PROTOCOL_V1.md) documents a synthetic, blinded independent-review design, comparators, versioning, leakage prevention, adjudication and proposed numeric discussion targets.
+- [Diagnostic metrics](docs/research/DIAGNOSTIC_METRICS_V1.md) specifies target-level opportunity classes, case/claim counts, formulas and denominators, abstention and output coverage, reviewer agreement, missingness and fictional reconciled counts.
+- [Diagnostic safety and abstention](docs/research/DIAGNOSTIC_SAFETY_AND_ABSTENTION_V1.md) covers unsupported attribution, alternative explanations, missing/versioned evidence, exposure, cautious communication and immediate pause proposals.
+- [Learning-effectiveness evaluation](docs/research/LEARNING_EFFECTIVENESS_EVALUATION_V1.md) separately proposes pre-teaching learning measures, uncued transfer, unresolved delayed timing, comparator considerations and missing-follow-up reporting; its worked comparison is fictional.
+
+**Open question:** Contributors must name an evaluation owner and qualified Physics reviewers, then agree on scope, item mappings, independent synthetic adjudication, sample coverage, uncertainty, comparator, timing and success/stop criteria before scoring. P0-8 remains in progress. No evaluation, learning outcome, threshold approval, student activity or P0-9 decision is claimed. The live pilot remains **`PAUSE`**.
+
 ## P0-7 pilot-readiness draft checkpoint — 30 Dec 2026
 
 **Verified repository fact:** Based on `main` at `9c0fa7e`, this documentation-only checkpoint adds four provisional drafts:
